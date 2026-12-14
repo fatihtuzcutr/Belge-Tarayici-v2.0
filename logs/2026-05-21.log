@@ -1,0 +1,8 @@
+[2026-05-21 15:56:38] INFO: File uploaded successfully {"room":"FenBilimleri","filename":"scan_1779368198_edc229e5.jpg","size":75449,"ip":"176.220.42.212"}
+[2026-05-21 15:58:00] INFO: File uploaded successfully {"room":"FenBilimleri","filename":"scan_1779368280_04340e76.jpg","size":55445,"ip":"176.220.42.212"}
+[2026-05-21 15:58:47] INFO: File uploaded successfully {"room":"FenBilimleri","filename":"scan_1779368327_5862539d.jpg","size":80768,"ip":"176.220.42.212"}
+[2026-05-21 16:05:30] INFO: Room cleanup completed {"room":"FenBilimleri","deleted":2,"errors":0}
+[2026-05-21 16:05:30] INFO: File uploaded successfully {"room":"FenBilimleri","filename":"scan_1779368730_5f7d51b3.jpg","size":69348,"ip":"176.220.42.212"}
+[2026-05-21 16:06:38] INFO: File uploaded successfully {"room":"FenBilimleri","filename":"scan_1779368798_9808fcbf.jpg","size":96181,"ip":"176.220.42.212"}
+[2026-05-21 16:10:32] INFO: Cache cleanup: 4 files removed 
+[2026-05-21 16:19:38] INFO: File uploaded successfully {"room":"FenBilimleri","filename":"scan_1779369578_96be358a.jpg","size":80382,"ip":"176.220.42.212"}

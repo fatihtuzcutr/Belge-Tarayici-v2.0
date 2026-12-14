@@ -1,0 +1,18 @@
+[2026-05-23 10:07:30] INFO: Cache cleanup: 1 files removed 
+[2026-05-23 10:07:36] INFO: File uploaded successfully {"room":"default","filename":"scan_1779520056_2546ffb1.jpg","size":518051,"ip":"46.106.164.2"}
+[2026-05-23 10:07:43] INFO: File uploaded successfully {"room":"default","filename":"scan_1779520063_dd5444aa.jpg","size":518051,"ip":"46.106.164.2"}
+[2026-05-23 10:08:38] INFO: Room cleanup completed {"room":"default","deleted":1,"errors":0}
+[2026-05-23 10:08:38] INFO: File uploaded successfully {"room":"default","filename":"scan_1779520118_fabe2597.jpg","size":518051,"ip":"46.106.164.2"}
+[2026-05-23 10:08:49] INFO: File uploaded successfully {"room":"default","filename":"scan_1779520129_ed7cbc57.jpg","size":518051,"ip":"46.106.164.2"}
+[2026-05-23 10:09:08] INFO: File uploaded successfully {"room":"Matematik","filename":"scan_1779520148_96c1d5b8.jpg","size":518051,"ip":"46.106.164.2"}
+[2026-05-23 10:12:15] INFO: File uploaded successfully {"room":"Matematik","filename":"scan_1779520335_8bd8d1f5.jpg","size":561035,"ip":"46.106.164.2"}
+[2026-05-23 10:16:10] INFO: Cache cleanup: 1 files removed 
+[2026-05-23 10:17:15] INFO: File uploaded successfully {"room":"Matematik","filename":"scan_1779520635_189cbd38.jpg","size":512996,"ip":"46.106.164.2"}
+[2026-05-23 10:21:07] INFO: File uploaded successfully {"room":"Matematik","filename":"scan_1779520867_00de9ebd.jpg","size":439834,"ip":"46.106.164.2"}
+[2026-05-23 10:23:54] INFO: File uploaded successfully {"room":"Matematik","filename":"scan_1779521034_07c9d487.jpg","size":506533,"ip":"46.106.164.2"}
+[2026-05-23 10:31:12] INFO: Room cleanup completed {"room":"Matematik","deleted":1,"errors":0}
+[2026-05-23 10:31:12] INFO: File uploaded successfully {"room":"Matematik","filename":"scan_1779521472_814a962a.jpg","size":582602,"ip":"2a00:1880:a104:eebb:91a4:d06b:b2b1:fa68"}
+[2026-05-23 10:32:13] INFO: Cache cleanup: 2 files removed 
+[2026-05-23 10:37:53] INFO: Room cleanup completed {"room":"Matematik","deleted":0,"errors":0}
+[2026-05-23 10:37:53] INFO: File uploaded successfully {"room":"Matematik","filename":"scan_1779521873_b96d4084.jpg","size":589569,"ip":"46.106.164.2"}
+[2026-05-23 11:12:53] INFO: File uploaded successfully {"room":"Matematik","filename":"scan_1779523973_ea0ea850.jpg","size":552438,"ip":"46.106.164.2"}

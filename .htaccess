@@ -1,0 +1,150 @@
+# Performans ve güvenlik optimizasyonları
+
+# Gzip sıkıştırma
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>
+
+# Browser caching
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Resimler - 1 ay
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    
+    # CSS ve JS - 1 hafta
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType application/x-javascript "access plus 1 week"
+    
+    # Fontlar - 1 ay
+    ExpiresByType font/woff "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 month"
+    ExpiresByType application/font-woff "access plus 1 month"
+    ExpiresByType application/font-woff2 "access plus 1 month"
+    
+    # HTML - 1 saat
+    ExpiresByType text/html "access plus 1 hour"
+    
+    # JSON ve API - cache yok
+    ExpiresByType application/json "access plus 0 seconds"
+</IfModule>
+
+# Cache headers
+<IfModule mod_headers.c>
+    # Statik dosyalar için cache
+    <FilesMatch "\.(css|js|png|jpg|jpeg|gif|webp|svg|woff|woff2)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+
+    # Service Worker'ın HTTP cachelenmesini engelle
+    <Files "sw.js">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </Files>
+    
+    # API dosyaları için no-cache
+    <FilesMatch "\.(php)$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+    </FilesMatch>
+    
+    # Güvenlik headers
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Dosya erişim kısıtlamaları
+<Files "*.log">
+    Order allow,deny
+    Deny from all
+</Files>
+
+<Files "*.cache">
+    Order allow,deny
+    Deny from all
+</Files>
+
+<Files "config.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Dizin listelemeyi kapat
+Options -Indexes
+
+# PHP ayarları
+<IfModule mod_php.c>
+    php_value upload_max_filesize 16M
+    php_value post_max_size 20M
+    php_value max_execution_time 30
+    php_value memory_limit 128M
+</IfModule>
+
+# KeepAlive — bağlantı tekrar kullanımı (hız artışı)
+<IfModule mod_headers.c>
+    Header set Connection keep-alive
+</IfModule>
+
+# SSE Stream için timeout ayarları
+<Files "stream.php">
+    <IfModule mod_php.c>
+        php_value max_execution_time 300
+    </IfModule>
+</Files>
+
+# PDF Proxy — sıkıştırmayı kapat, timeout artır
+<Files "pdf-proxy.php">
+    <IfModule mod_php.c>
+        php_value max_execution_time 120
+    </IfModule>
+    <IfModule mod_deflate.c>
+        SetEnv no-gzip 1
+    </IfModule>
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    </IfModule>
+</Files>
+
+# PDF dosyaları için gzip sıkıştırmayı kapat
+<IfModule mod_deflate.c>
+    <FilesMatch "\.pdf$">
+        SetEnv no-gzip 1
+    </FilesMatch>
+</IfModule>
+
+# URL Rewriting
+RewriteEngine On
+
+# Eski dosya yollarından yeni api/ yapısına yönlendirme (geriye uyumluluk)
+RewriteRule ^upload\.php$ api/upload.php [L,QSA]
+RewriteRule ^drawing_handler\.php$ api/drawings.php [L,QSA]
+RewriteRule ^room_handler\.php$ api/rooms.php [L,QSA]
+RewriteRule ^protect_handler\.php$ api/protect.php [L,QSA]
+RewriteRule ^send_link\.php$ api/send-link.php [L,QSA]
+RewriteRule ^getLastImage\.php$ api/last-image.php [L,QSA]
+RewriteRule ^clear_cache\.php$ api/clear-cache.php [L,QSA]
+
+# Admin cleanup endpoint
+RewriteRule ^api/cleanup/?$ api/cleanup.php [L,QSA]
+RewriteRule ^admin/cleanup/?$ api/cleanup.php [L,QSA]
+
+# SSE Stream endpoint
+RewriteRule ^api/stream/?$ api/stream.php [L,QSA]

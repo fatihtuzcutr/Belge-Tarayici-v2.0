@@ -1,0 +1,193 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Akıllı Tahta Sunum - Mobil cihazdan belge ve görüntü paylaşım sistemi">
+    <title>Akıllı Tahta Sunum</title>
+
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+    <link rel="stylesheet" href="style.css?v=4.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window.pdfjsLib) {
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+        });
+    </script>
+</head>
+
+<body>
+    <!-- Connection Status Indicator -->
+    <div id="connection-indicator" class="connection-dot" role="status" aria-live="polite" aria-label="Bağlantı durumu">
+        <span class="dot" aria-hidden="true"></span>
+    </div>
+
+    <!-- Top Left Navigation -->
+    <nav class="top-links" aria-label="Birincil navigasyon">
+        <div class="more-options-container">
+            <button id="btn-more-options" class="circle-link" type="button"
+                aria-label="Daha fazla seçenek menüsünü aç" aria-expanded="false" aria-controls="more-options-menu">
+                <i class="fas fa-ellipsis-v" aria-hidden="true"></i>
+            </button>
+            <div id="more-options-menu" class="options-menu" role="menu">
+                <button id="btn-show-qr" class="circle-link" type="button" role="menuitem" aria-label="QR Kodu Göster">
+                    <i class="fas fa-mobile-alt" aria-hidden="true"></i>
+                </button>
+                <a href="gallery.php" id="gallery-link" class="circle-link" role="menuitem" aria-label="Galeriye git">
+                    <i class="fas fa-images" aria-hidden="true"></i>
+                </a>
+                <button id="btn-clear-cache" class="circle-link" type="button" role="menuitem"
+                    aria-label="Önbelleği temizle">
+                    <i class="fas fa-trash-restore" aria-hidden="true"></i>
+                </button>
+                <a href="index.html" class="circle-link" role="menuitem" aria-label="Ana sayfaya dön">
+                    <i class="fas fa-home" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Top Right Controls -->
+    <div class="top-right-links">
+        <div class="lock-container">
+            <span id="zoom-lock-hint" class="zoom-hint hidden" role="status">Resmi sabitlemek için tıklayın</span>
+            <button id="btn-lock-zoom" class="circle-link is-hidden" type="button" aria-label="Zoom kilitle veya aç"
+                aria-pressed="false">
+                <i class="fas fa-lock" aria-hidden="true"></i>
+            </button>
+        </div>
+        <button id="btn-fullscreen" class="circle-link" type="button" aria-label="Tam ekran modunu aç">
+            <i class="fas fa-expand" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <!-- Main Stage -->
+    <main id="main-container" role="main">
+        <!-- Empty State -->
+        <section id="empty-state" class="empty-state" aria-live="polite">
+            <i class="fas fa-wifi" aria-hidden="true"></i>
+            <h2>Bağlantı Bekleniyor</h2>
+            <p>Mobil cihazdan fotoğraf gönderin</p>
+            <p id="room-display-empty" class="room-text-empty">
+                <span id="room-name-text">Varsayılan</span>
+            </p>
+        </section>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay is-hidden" role="status" aria-live="polite">
+            <div class="loading-spinner" aria-hidden="true"></div>
+            <p class="loading-text" id="loading-text">Yükleniyor...</p>
+        </div>
+
+        <!-- Stage Container -->
+        <div id="stage" class="stage is-hidden">
+            <!-- Displayed Image -->
+            <img id="projector-image" class="projector-image is-hidden" crossorigin="anonymous"
+                alt="Paylaşılan belge" decoding="async">
+
+            <!-- PDF Canvas -->
+            <canvas id="pdf-canvas" class="pdf-canvas is-hidden" aria-label="PDF görüntüsü"></canvas>
+
+            <!-- Link/Video Container -->
+            <div id="link-container" class="link-container is-hidden">
+                <iframe id="video-frame" class="video-frame is-hidden" title="Paylaşılan video"
+                    allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                <div id="text-link-display" class="text-link-display is-hidden">
+                    <i class="fas fa-link text-link-icon" aria-hidden="true"></i>
+                    <h2 class="text-link-title">Paylaşılan Bağlantı</h2>
+                    <a id="clickable-link" href="#" target="_blank" rel="noopener noreferrer"
+                        class="clickable-link">Bağlantıya Git</a>
+                    <p id="link-url-text" class="link-url-text"></p>
+                </div>
+            </div>
+
+            <!-- PDF Navigation -->
+            <div id="pdf-controls" class="pdf-controls glass-panel is-hidden" role="group" aria-label="PDF sayfa navigasyonu">
+                <button id="btn-prev-page" class="pdf-btn" type="button" aria-label="Önceki sayfa">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <span id="pdf-page-info" aria-live="polite" aria-atomic="true">1 / 1</span>
+                <button id="btn-next-page" class="pdf-btn" type="button" aria-label="Sonraki sayfa">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- QR Modal -->
+    <div id="qr-modal" class="qr-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+        <div class="qr-modal-backdrop"></div>
+        <div class="qr-modal-content">
+            <button id="btn-close-qr" class="qr-close-btn" type="button" aria-label="QR modalını kapat">&times;</button>
+            <h3 id="qr-modal-title" class="qr-modal-title">Mobil Uygulama</h3>
+            <p class="qr-modal-subtitle">QR kodu telefonunuzla taratarak uygulamayı indirin</p>
+            <img src="qr-code.svg" alt="Mobil uygulama indirme QR kodu" class="qr-image" loading="lazy">
+            <div class="qr-links">
+                <a href="app/app-release.apk" class="qr-link qr-link-download" download>
+                    <i class="fas fa-download" aria-hidden="true"></i> APK İndir
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert/Confirm Modal -->
+    <div id="custom-modal" class="custom-modal" role="alertdialog" aria-modal="true"
+        aria-labelledby="modal-message">
+        <div class="custom-modal-backdrop"></div>
+        <div class="custom-modal-content">
+            <div class="custom-modal-icon" id="modal-icon" aria-hidden="true">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <p class="custom-modal-message" id="modal-message">Mesaj</p>
+            <div class="custom-modal-buttons">
+                <button id="modal-cancel" class="modal-btn modal-btn-secondary" type="button">İptal</button>
+                <button id="modal-confirm" class="modal-btn modal-btn-primary" type="button">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Selector Modal -->
+    <div id="room-select-modal" class="room-select-modal" role="dialog" aria-modal="true"
+        aria-labelledby="room-select-title">
+        <div class="room-select-backdrop"></div>
+        <div class="room-select-content">
+            <header class="room-select-header">
+                <i class="fas fa-door-open" aria-hidden="true"></i>
+                <h2 id="room-select-title">Oda Seçimi</h2>
+            </header>
+
+            <h3 class="room-history-title">Kayıtlı Odalar</h3>
+            <div id="room-list" class="room-list" role="list"></div>
+
+            <h3 class="room-history-title">Yeni Oda Oluştur</h3>
+            <form class="new-room-input-group" onsubmit="return false;">
+                <label for="new-room-input" class="visually-hidden">Yeni oda adı</label>
+                <input type="text" id="new-room-input" class="new-room-input" placeholder="Oda adı girin..."
+                    autocomplete="off" maxlength="32">
+                <button id="btn-add-room" class="btn-add-room" type="submit" aria-label="Oda ekle">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                </button>
+            </form>
+
+            <button id="btn-toggle-room-mgmt" class="room-mgmt-btn" type="button" aria-label="Odaları yönet">
+                <i class="fas fa-cog" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js?v=4.1"></script>
+</body>
+
+</html>
+
+
+
